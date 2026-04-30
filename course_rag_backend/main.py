@@ -9,7 +9,6 @@ from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
-from sentence_transformers import SentenceTransformer
 from dotenv import load_dotenv
 
 # 1. Import the new official Google GenAI SDK
@@ -40,11 +39,8 @@ if GOOGLE_API_KEY:
 class DocumentStore:
     def __init__(self):
         self.chunks = [] # List of dicts with {text, source, page}
-        print("Loading SentenceTransformer model...")
-        self.model = SentenceTransformer('all-MiniLM-L6-v2')
-        print("Model loaded successfully.")
         self.index = None
-        self.embedding_dim = 384 # For all-MiniLM-L6-v2
+        self.embedding_dim = 768 # For Google text-embedding-004
 
     def add_document(self, text: str, source: str, page_num: int):
         # Improved chunking with clear boundaries
@@ -64,21 +60,30 @@ class DocumentStore:
         print(f"Added {len(self.chunks)} total chunks so far...")
 
     def build_index(self):
-        if not self.chunks:
+        if not self.chunks or not client:
             return
         
         texts = [c["text"] for c in self.chunks]
-        embeddings = self.model.encode(texts)
+        # Using Google Cloud Embeddings
+        response = client.models.embed_content(
+            model='text-embedding-004',
+            contents=texts
+        )
+        embeddings = [e.values for e in response.embeddings]
         
         self.index = faiss.IndexFlatL2(self.embedding_dim)
         self.index.add(np.array(embeddings).astype('float32'))
 
     def search(self, query: str, k: int = 3):
-        if self.index is None:
+        if self.index is None or not client:
             return []
         
-        query_vec = self.model.encode([query])
-        distances, indices = self.index.search(np.array(query_vec).astype('float32'), k)
+        response = client.models.embed_content(
+            model='text-embedding-004',
+            contents=query
+        )
+        query_vec = response.embeddings[0].values
+        distances, indices = self.index.search(np.array([query_vec]).astype('float32'), k)
         
         results = []
         for idx in indices[0]:

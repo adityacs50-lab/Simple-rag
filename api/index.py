@@ -3,7 +3,6 @@ import io
 import json
 import uvicorn
 import pypdf
-import faiss
 import numpy as np
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -39,7 +38,7 @@ if GOOGLE_API_KEY:
 class DocumentStore:
     def __init__(self):
         self.chunks = [] # List of dicts with {text, source, page}
-        self.index = None
+        self.embeddings = None
         self.embedding_dim = 768 # For Google text-embedding-004
 
     def add_document(self, text: str, source: str, page_num: int):
@@ -70,25 +69,26 @@ class DocumentStore:
             contents=texts
         )
         embeddings = [e.values for e in response.embeddings]
-        
-        self.index = faiss.IndexFlatL2(self.embedding_dim)
-        self.index.add(np.array(embeddings).astype('float32'))
+        self.embeddings = np.array(embeddings).astype('float32')
 
     def search(self, query: str, k: int = 3):
-        if self.index is None or not client:
+        if self.embeddings is None or not client:
             return []
         
         response = client.models.embed_content(
             model='text-embedding-004',
             contents=query
         )
-        query_vec = response.embeddings[0].values
-        distances, indices = self.index.search(np.array([query_vec]).astype('float32'), k)
+        query_vec = np.array(response.embeddings[0].values).astype('float32')
+        
+        # Pure Numpy L2 distance search (Super stable on Vercel)
+        # distance = sqrt(sum((x - y)^2))
+        distances = np.linalg.norm(self.embeddings - query_vec, axis=1)
+        indices = np.argsort(distances)[:k]
         
         results = []
-        for idx in indices[0]:
-            if idx != -1:
-                results.append(self.chunks[idx])
+        for idx in indices:
+            results.append(self.chunks[idx])
         return results
 
 doc_store = DocumentStore()

@@ -95,6 +95,7 @@ doc_store = DocumentStore()
 
 class QueryRequest(BaseModel):
     question: str
+    context_data: List[dict] # List of {text, source, page}
 
 @app.get("/")
 def root():
@@ -108,23 +109,34 @@ async def upload_pdf(file: UploadFile = File(...)):
     content = await file.read()
     pdf_reader = pypdf.PdfReader(io.BytesIO(content))
     
+    extracted_chunks = []
     total_pages = len(pdf_reader.pages)
+    
+    # We use a temporary store to chunk the text
+    temp_store = DocumentStore()
     for i in range(total_pages):
         page_text = pdf_reader.pages[i].extract_text()
         if page_text:
-            doc_store.add_document(page_text, file.filename, i + 1)
+            temp_store.add_document(page_text, file.filename, i + 1)
     
-    doc_store.build_index()
-    
-    return {"message": f"Successfully indexed {file.filename}", "pages": total_pages}
+    return {
+        "message": f"Successfully processed {file.filename}", 
+        "pages": total_pages,
+        "chunks": temp_store.chunks # Return the chunks to the frontend for stateless storage
+    }
 
 @app.post("/ask")
 async def ask_question(req: QueryRequest):
-    if not doc_store.chunks:
-        raise HTTPException(status_code=400, detail="No documents uploaded yet")
+    if not req.context_data:
+        raise HTTPException(status_code=400, detail="No document context provided.")
     
-    # 1. Retrieval
-    relevant_chunks = doc_store.search(req.question)
+    # 1. Retrieval (On-the-fly indexing for statelessness)
+    # This is fast for university documents (~70 pages)
+    store = DocumentStore()
+    store.chunks = req.context_data
+    store.build_index()
+    
+    relevant_chunks = store.search(req.question)
     context = "\n\n".join([f"--- Source: {c['source']} (Page {c['page']}) ---\n{c['text']}" for c in relevant_chunks])
     
     # 2. Generation 

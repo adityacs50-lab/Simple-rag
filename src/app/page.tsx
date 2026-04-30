@@ -22,6 +22,7 @@ export default function CourseRAG() {
   const [isAsking, setIsAsking] = useState(false);
   const [uploadStatus, setUploadStatus] = useState('');
   const [selectedSource, setSelectedSource] = useState<Source | null>(null);
+  const [contextData, setContextData] = useState<Source[]>([]); // Stateless context storage
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -48,7 +49,12 @@ export default function CourseRAG() {
         body: formData,
       });
       const data = await res.json();
-      setUploadStatus(`Ready! Indexed ${data.pages} pages from ${file.name}`);
+      if (data.chunks) {
+        setContextData(data.chunks);
+        setUploadStatus(`Ready! Indexed ${data.pages} pages from ${file.name}`);
+      } else {
+        setUploadStatus('Processing failed. Please try again.');
+      }
     } catch (error) {
       setUploadStatus('Upload failed. Is the backend running?');
     } finally {
@@ -59,6 +65,10 @@ export default function CourseRAG() {
   const handleAsk = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim() || isAsking) return;
+    if (contextData.length === 0) {
+      setUploadStatus('Please upload a document first!');
+      return;
+    }
 
     const userMsg: Message = { role: 'user', content: input };
     setMessages(prev => [...prev, userMsg]);
@@ -74,7 +84,10 @@ export default function CourseRAG() {
       const response = await fetch('/api/ask', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: currentInput }),
+        body: JSON.stringify({ 
+          question: currentInput,
+          context_data: contextData // Sending context back to stateless backend
+        }),
       });
 
       if (!response.body) throw new Error('No response body');

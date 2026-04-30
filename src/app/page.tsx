@@ -43,7 +43,7 @@ export default function CourseRAG() {
     formData.append('file', file);
 
     try {
-      const res = await fetch('http://localhost:8000/upload', {
+      const res = await fetch('/api/upload', {
         method: 'POST',
         body: formData,
       });
@@ -71,7 +71,7 @@ export default function CourseRAG() {
     const aiMsgIndex = messages.length + 1;
 
     try {
-      const response = await fetch('http://localhost:8000/ask', {
+      const response = await fetch('/api/ask', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question: currentInput }),

@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🎓 Ask My Course | Advanced Stateless RAG Assistant
 
-## Getting Started
+![Banner](./assets/banner.png)
 
-First, run the development server:
+[![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi)](https://fastapi.tiangolo.com/)
+[![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![Google Gemini](https://img.shields.io/badge/Google_Gemini-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://deepmind.google/technologies/gemini/)
+[![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com/)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+> **The ultimate AI Tutor for the modern student.** Ask My Course is a production-grade, stateless Retrieval-Augmented Generation (RAG) system optimized for university documents, lab manuals, and research papers.
+
+---
+
+## ✨ Features
+
+- 🚀 **Stateless Architecture**: 100% reliable on Vercel/Serverless. No memory loss between questions.
+- 💨 **Bulletproof Search**: Powered by a high-performance, pure Numpy similarity engine (replacing heavy C++ binaries).
+- 🧠 **Google Gemini 2.0 Flash**: State-of-the-art reasoning and speed for academic support.
+- 📂 **Instant Document Extraction**: Manual chunking and indexing optimized for university-scale PDFs.
+- 🔍 **Interactive Citations**: Click on any citation to see the exact text snippet used from your PDF.
+- 🎨 **Premium Glassmorphism UI**: A stunning, high-end design optimized for dark-mode study sessions.
+
+---
+
+## 🛠️ Tech Stack
+
+### Backend (Stateless Brain)
+- **FastAPI**: High-performance asynchronous Python API.
+- **Google GenAI SDK**: Powering generation with `gemini-2.0-flash`.
+- **Google Embedding API**: Cloud-based vector generation via `text-embedding-004`.
+- **Numpy Vector Search**: Lightweight and stable L2 similarity engine.
+
+### Frontend (Modern Face)
+- **Next.js 15 (Latest)**: Modern React framework with App Router.
+- **React-Markdown**: Beautifully rendered academic responses with full math/code support.
+- **Vanilla CSS**: Premium design system with glassmorphism and micro-animations.
+
+---
+
+## 🏗️ System Architecture
+
+```mermaid
+graph TD
+    A[PDF Upload] --> B(pypdf Extraction)
+    B --> C(Manual Chunking)
+    C --> D[Client-Side Storage]
+    
+    E[User Question] --> F(Stateless Backend)
+    D --> F
+    F --> G(Numpy Similarity Search)
+    G --> H(Google Gemini 2.0 Flash)
+    H --> I[Streamed Response with Citations]
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🚀 Getting Started
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 1. Clone & Setup
+```bash
+git clone https://github.com/adityacs50-lab/Simple-rag.git
+cd Simple-rag
+```
 
-## Learn More
+### 2. Configure Environment
+Create a `.env` file in the root directory:
+```env
+GOOGLE_API_KEY=your_gemini_api_key
+```
 
-To learn more about Next.js, take a look at the following resources:
+### 3. Install & Run
+```bash
+# Install Node dependencies
+npm install
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# Run Frontend + Backend (Locally)
+npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## 🤝 Contributing
+Built with ❤️ for students worldwide. Pull requests are welcome!
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+*Powered by Google Gemini and Modern Stateless RAG Architecture.*
